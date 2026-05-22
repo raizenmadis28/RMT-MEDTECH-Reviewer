@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Future RMT Reviewer</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Courier+Prime:wght@400;700&display=swap');
+
+        :root {
+            --bulsu-maroon: #800000;
+            --bulsu-gold: #FFD700;
+            --bg-light: #f4f4f5;
+            --text-dark: #27272a;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-light);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* HEADER STYLES */
+        .exam-header {
+            width: 100%;
+            background: var(--bulsu-maroon);
+            color: white;
+            text-align: center;
+            padding: 15px 0;
+            border-bottom: 4px solid var(--bulsu-gold);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .exam-title {
+            font-size: 20px; /* In-adjust para sa mobile */
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* QUIZ CONTAINER - RESPONSIVE WIDTH */
+        .quiz-container {
+            max-width: 650px;
+            width: 95%; /* 95% para may breathing room sa cp */
+            margin-top: 20px;
+            padding-bottom: 50px;
+        }
+
+        /* EXAMINEE INFO STYLES */
+        .examinee-info {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border-top: 5px solid var(--bulsu-maroon);
+        }
+        
+        .info-line {
+            font-size: 14px; /* Maliit onti para hindi siksikan */
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap; /* Papayagan bumaba yung input if masikip na */
+        }
+        .info-line:last-child {
+            margin-bottom: 0;
+        }
+        .info-line span {
+            font-weight: 600;
+            color: #555;
+            margin-right: 10px;
+            white-space: nowrap;
+            width: 100px; /* Binawasan ng konti ang lapad para sa mobile */
+        }
+        
+        .examinee-input {
+            flex-grow: 1;
+            border: none;
+            border-bottom: 2px solid #ccc;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px; /* Terno sa info-line */
+            color: var(--text-dark);
+            background: transparent;
+            outline: none;
+            padding: 5px 0;
+            font-weight: 600;
+            transition: 0.3s;
+            width: 100%;
+            min-width: 150px; /* Para hindi masyadong paliit kapag nag-wrap */
+        }
+        .examinee-input:focus {
+            border-bottom-color: var(--bulsu-maroon);
+        }
+
+        /* NAKATAGO ANG QUESTIONS AT SUBMIT BUTTON SA SIMULA */
+        .question-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid var(--bulsu-maroon);
+            display: none; 
+        }
+        #submit-btn {
+            display: none; 
+        }
+
+        .subject-tag {
+            display: inline-block;
+            background: #fef08a;
+            color: #854d0e;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .question-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--text-dark);
+            line-height: 1.4;
+        }
+
+        .option {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 2px solid #e4e4e7;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            text-align: left;
+            font-size: 13px; /* In-adjust para sakto sa kahit anong screen */
+            transition: 0.2s;
+            font-family: 'Poppins', sans-serif;
+            box-sizing: border-box; /* Importante para hindi lumampas sa box */
+        }
+
+        .option.selected {
+            background: #fef08a;
+            border-color: var(--bulsu-gold);
+            color: #854d0e;
+            font-weight: 600;
+        }
+
+        .submit-btn {
+            background: var(--bulsu-maroon);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 15px; /* Binawasan ang taas ng onti */
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(128, 0, 0, 0.3);
+            text-transform: uppercase;
+            margin-top: 10px;
+            font-family: 'Poppins', sans-serif;
+            box-sizing: border-box;
+        }
+
+        /* LAB REPORT STYLES */
+        .lab-report-wrapper {
+            display: none; 
+            width: 100%;
+            min-height: 100vh;
+            background-color: var(--bulsu-maroon);
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px 15px;
+            box-sizing: border-box;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 200;
+        }
+
+        .lab-report {
+            font-family: 'Courier Prime', 'Courier New', Courier, monospace;
+            background: white;
+            padding: 20px; /* In-adjust ang padding */
+            border: 3px solid var(--bulsu-gold);
+            box-shadow: 8px 8px 0px rgba(0,0,0,0.4);
+            max-width: 550px;
+            width: 100%;
+            border-radius: 5px;
+            margin-top: 10px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+        }
+
+        .lab-header {
+            text-align: center;
+            color: var(--bulsu-maroon);
+            text-transform: uppercase;
+            border-bottom: 2px dashed var(--bulsu-maroon);
+            padding-bottom: 12px;
+            margin-bottom: 15px;
+        }
+
+        .lab-header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+        .lab-header p { margin: 5px 0 0; font-size: 11px; font-weight: 600; }
+
+        .patient-info { margin-bottom: 20px; font-size: 12px; line-height: 1.5; color: #333; }
+        .patient-info strong { color: var(--bulsu-maroon); }
+
+        /* RESPONSIVE TABLE */
+        .table-container {
+            width: 100%;
+            overflow-x: auto; /* Magkaka-scroll kung masyadong maliit ang screen */
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; min-width: 300px; }
+        th, td { border: 1px solid #ccc; padding: 6px; text-align: left; font-size: 11px; }
+        th { background-color: #f8f9fa; color: var(--bulsu-maroon); }
+        .score-highlight { font-weight: bold; color: #d97706; font-size: 13px; }
+
+        .message {
+            margin-top: 25px;
+            padding: 15px;
+            background: #fff8f1;
+            border-left: 4px solid var(--bulsu-gold);
+            font-style: italic;
+            color: #444;
+            line-height: 1.6;
+            font-size: 12px;
+            word-wrap: break-word; /* Iwas lampas text */
+        }
+
+        .react-btn {
+            background: #ec4899;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(236, 72, 153, 0.3);
+            margin-top: 20px;
+            font-family: 'Poppins', sans-serif;
+            transition: 0.3s;
+            box-sizing: border-box;
+        }
+        
+        .aww-message {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background: #fdf2f8;
+            border: 2px dashed #ec4899;
+            color: #db2777;
+            text-align: center;
+            font-weight: 700;
+            border-radius: 8px;
+            font-size: 13px;
+            font-style: italic;
+        }
+
+        .footer { 
+            margin-top: 25px; 
+            text-align: center; 
+            font-size: 10px; 
+            color: #7f8c8d; 
+            border-top: 1px solid #eee; 
+            padding-top: 10px; 
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+
+        /* MEDIA QUERIES PARA MAS MAGANDA SA MOBILE (Phones/Tablets) */
+        @media (max-width: 480px) {
+            .info-line { flex-direction: column; align-items: flex-start; }
+            .info-line span { margin-bottom: 4px; font-size: 13px; width: 100%; }
+            .examinee-input { font-size: 14px; }
+            .exam-title { font-size: 18px; }
+            .question-title { font-size: 14px; }
+            .option { font-size: 12px; padding: 10px; }
+            .submit-btn { font-size: 14px; padding: 15px; }
+            .lab-report { padding: 15px; }
+            .patient-info { font-size: 11px; }
+            .message { font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="exam-header" id="header-section">
+        <div class="exam-title">Future RMT Reviewer</div>
+    </div>
+
+    <div class="quiz-container" id="quiz-section">
+        
+        <div class="examinee-info" id="verify-section">
+            <div class="info-line">
+                <span>First Name:</span> 
+                <input type="text" id="input-fname" class="examinee-input" placeholder="Type first name...">
+            </div>
+            <div class="info-line">
+                <span>Middle Name:</span> 
+                <input type="text" id="input-mname" class="examinee-input" placeholder="Type middle name...">
+            </div>
+            <div class="info-line">
+                <span>Last Name:</span> 
+                <input type="text" id="input-lname" class="examinee-input" placeholder="Type last name...">
+            </div>
+            <div class="info-line">
+                <span>Email:</span> 
+                <input type="email" id="input-email" class="examinee-input" placeholder="Type email address (Optional)">
+            </div>
+            <div class="info-line">
+                <span>Course:</span> 
+                <input type="text" id="input-course" class="examinee-input" placeholder="Type course...">
+            </div>
+            <button class="submit-btn" id="proceed-btn" style="margin-top: 20px;">Proceed to Exam</button>
+        </div>
+        
+        <div class="question-card">
+            <span class="subject-tag">Anatomy & Physiology</span>
+            <div class="question-title">1. Which specialized tissue acts as the natural pacemaker of the heart?</div>
+            <button class="option wrong">Atrioventricular (AV) Node</button>
+            <button class="option correct">Sinoatrial (SA) Node</button>
+            <button class="option wrong">Bundle of His</button>
+            <button class="option wrong">Purkinje Fibers</button>
+        </div>
+
+        <div class="question-card">
+            <span class="subject-tag">Microbiology</span>
+            <div class="question-title">2. What is the primary stain used in the Gram stain procedure?</div>
+            <button class="option wrong">Safranin</button>
+            <button class="option wrong">Iodine</button>
+            <button class="option correct">Crystal Violet</button>
+            <button class="option wrong">Carbolfuchsin</button>
+        </div>
+
+        <div class="question-card">
+            <span class="subject-tag">Hematology</span>
+            <div class="question-title">3. Which of the following anticoagulants is the standard choice for performing a Complete Blood Count (CBC)?</div>
+            <button class="option wrong">Sodium Citrate</button>
+            <button class="option wrong">Heparin</button>
+            <button class="option correct">EDTA</button>
+            <button class="option wrong">Sodium Fluoride</button>
+        </div>
+
+        <div class="question-card">
+            <span class="subject-tag">Clinical Chemistry</span>
+            <div class="question-title">4. What is the most specific and preferred cardiac biomarker for the diagnosis of acute myocardial infarction (heart attack)?</div>
+            <button class="option correct">Troponin (I or T)</button>
+            <button class="option wrong">Creatine Kinase-MB (CK-MB)</button>
+            <button class="option wrong">Myoglobin</button>
+            <button class="option wrong">Lactate Dehydrogenase (LDH)</button>
+        </div>
+
+        <div class="question-card">
+            <span class="subject-tag">Blood Banking</span>
+            <div class="question-title">5. In emergency situations where the patient's blood type is unknown, which packed red blood cell type is considered the universal donor?</div>
+            <button class="option wrong">O Positive</button>
+            <button class="option correct">O Negative</button>
+            <button class="option wrong">AB Positive</button>
+            <button class="option wrong">AB Negative</button>
+        </div>
+
+        <button class="submit-btn" id="submit-btn">Submit & View Lab Result</button>
+    </div>
+
+    <div class="lab-report-wrapper" id="result-section">
+        <div class="lab-report">
+            <div class="lab-header">
+                <h1>Official Lab Report</h1>
+                <p>BulSU Medical Technology Division</p>
+            </div>
+            
+            <div class="patient-info">
+                <strong>PATIENT NAME:</strong> Renee Benedikt S. Madis <br>
+                <strong>ATTENDING RMT:</strong> Future RMT <span id="display-name">Mary Angeline C. Magnaye</span> <br>
+                <strong>CHIEF COMPLAINT:</strong> "Ang Galing mo sa RMT Saving Lifes Happy Birthday..." <br>
+                <strong>EXAM DATE:</strong> May 29, 2026
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Result</th>
+                        <th>Remarks</th>
+                    </tr>
+                    <tr>
+                        <td>Reviewer Score ni RMT</td>
+                        <td class="score-highlight"><span id="final-score">0</span> / <span id="total-items">0</span></td>
+                        <td>Papasá sa Boards!</td>
+                    </tr>
+                    <tr>
+                        <td>Patient's Heart Rate</td>
+                        <td>Elevated (Tachycardia)</td>
+                        <td>Dahil miss na kita</td>
+                    </tr>
+                    <tr>
+                        <td>Patient's Blood Type</td>
+                        <td>O Negative (Universal Donor)</td>
+                        <td>Handang ibigay ang lahat, pansinin mo lang</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="message">
+                🌹 "Happy 20th Birthday, <strong>Future RMT <span id="msg-name">Mary Angeline C. Magnaye</span></strong>! 🎂 😊 🩵<br><br>
+                Pasensya na, ako 'yung naging patient sa lab report mo. Gusto ko lang sabihin na best wishes sa'yo bilang friend mo since SHS. Wish ko na maabot mo lahat ng pangarap mo at maging RMT ka na soon. Alam kong kayang-kaya mo 'yan! ✨ 🌸 🩷<br><br>
+                Salamat sa pagiging mapangalaga na kaibigan since SHS pa tayo. Tulad nga ng nasa diagnosis sa taas... <strong>miss na kita.</strong> Enjoy your day as a MedTech student! 🌻 🩵<br><br>
+                As your patient, isa lang ang hiling ko... <strong>sana mapansin mo ako kahit college na tayo. 💔💔 🥰 🌹🩵🩷</strong>"
+            </div>
+
+            <button id="react-btn" class="react-btn">Reply to Patient's Message 🩵🩷</button>
+            
+            <div id="reply-container" style="display: none; margin-top: 20px; width: 100%;">
+                <textarea id="reply-text" rows="3" placeholder="Type your message for RB here..." style="width: 100%; padding: 10px; border-radius: 8px; border: 2px solid #ccc; font-family: 'Poppins', sans-serif; resize: none; box-sizing: border-box;"></textarea>
+                <button id="send-reply-btn" class="submit-btn" style="margin-top: 10px; background: #ec4899; box-shadow: 0 6px 15px rgba(236, 72, 153, 0.3);">Send Message 💌</button>
+            </div>
+
+            <div id="aww-message" class="aww-message">
+                System Notification: Message successfully transmitted to the Developer (RB). 🥰🩵🩷
+            </div>
+
+            <div class="footer">
+                *** END OF REPORT *** <br>
+                Verified & Validated by: Renee Benedikt S. Madis <br>
+                Signed and email by: reneemadis28@gmail.com
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('proceed-btn').onclick = function() {
+            let fName = document.getElementById('input-fname').value.trim();
+            let lName = document.getElementById('input-lname').value.trim();
+            
+            if(fName === "" || lName === "") {
+                alert("Please enter at least your First and Last Name!");
+                return;
+            }
+
+            document.getElementById('verify-section').style.display = 'none';
+            document.querySelectorAll('.question-card').forEach(card => card.style.display = 'block');
+            document.getElementById('submit-btn').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        const cards = document.querySelectorAll('.question-card');
+        document.getElementById('total-items').innerText = cards.length;
+
+        cards.forEach(card => {
+            const btns = card.querySelectorAll('.option');
+            btns.forEach(btn => { 
+                btn.onclick = () => { 
+                    btns.forEach(b => b.classList.remove('selected')); 
+                    btn.classList.add('selected'); 
+                } 
+            });
+        });
+
+        document.getElementById('submit-btn').onclick = function() {
+            let fName = document.getElementById('input-fname').value.trim();
+            let mName = document.getElementById('input-mname').value.trim();
+            let lName = document.getElementById('input-lname').value.trim();
+            
+            let middleInitial = mName !== "" ? mName.charAt(0).toUpperCase() + ". " : "";
+            let fullName = fName + " " + middleInitial + lName;
+
+            if(fName === "" && lName === "") fullName = "Mary Angeline C. Magnaye";
+
+            document.getElementById('display-name').innerText = fullName;
+            document.getElementById('msg-name').innerText = fullName;
+
+            let score = 0;
+            cards.forEach(card => {
+                const selected = card.querySelector('.option.selected');
+                if (selected && selected.classList.contains('correct')) {
+                    score++;
+                }
+            });
+
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('header-section').style.display = 'none';
+            document.getElementById('quiz-section').style.display = 'none';
+            document.getElementById('result-section').style.display = 'flex';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        document.getElementById('react-btn').onclick = function() {
+            this.style.display = 'none';
+            document.getElementById('reply-container').style.display = 'block';
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        };
+
+        document.getElementById('send-reply-btn').onclick = function() {
+            let replyText = document.getElementById('reply-text').value.trim();
+            let fName = document.getElementById('input-fname').value.trim();
+            if(fName === "") fName = "Angeline";
+
+            if(replyText === "") {
+                alert("Please type a message first before sending! 🩵");
+                return;
+            }
+
+            document.getElementById('reply-container').style.display = 'none';
+            
+            let successMsg = document.getElementById('aww-message');
+            successMsg.innerHTML = "System Notification: Message from <strong>" + fName + "</strong> has been successfully transmitted to the Developer (RB). 🥰🩵🩷";
+            successMsg.style.display = 'block';
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        };
+    </script>
+</body>
+</html>
